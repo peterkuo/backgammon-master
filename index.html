@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f4f1e8">
+  <meta name="description" content="Backgammon — calm offline Backgammon with 6-level 2-ply AI, exact Bear-off, XGID/GNUBG import, classic study library, and SHA-256 Commit-Reveal fair online P2P dice.">
+  <title>Backgammon Master</title>
+  <!-- web:head -->
+  <link rel="canonical" href="https://peterkuo.github.io/backgammon-master/">
+  <link rel="alternate" hreflang="x-default" href="https://peterkuo.github.io/backgammon-master/">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./config.js"></script>
+  <script defer src="./engine.js"></script>
+  <script defer src="./lite-ai.js"></script>
+  <script defer src="./vendor/gnubg-nn.js"></script>
+  <script defer src="./ai.js"></script>
+  <script defer src="./classics.js"></script>
+  <script defer src="./qr.js"></script>
+  <script defer src="./pvp.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main class="layout">
+    <div class="board-col">
+      <header class="topbar">
+        <div class="title-group">
+          <strong id="appTitle" data-text="appTitle">Backgammon</strong>
+          <span id="modeBadge" class="mode-badge"></span>
+          <span class="version-line" dir="ltr"><small id="version"></small> <small class="author-tag">by TaiOne</small></span>
+        </div>
+        <div class="top-controls">
+          <select id="levelSelect" aria-label="Difficulty"></select>
+          <span id="pvpRoomBadge" class="pvp-badge" hidden></span>
+          <select id="language" aria-label="Language"></select>
+          <button id="quickShareBtn" type="button" aria-label="Share" title="Share">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5l7 7-7 7"/><path d="M21 12H10a7 7 0 0 0-7 7v1"/></svg>
+          </button>
+          <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+        </div>
+      </header>
+
+      <div class="status-bar" role="status" aria-live="polite">
+        <span id="statusText"></span>
+        <div class="status-right">
+          <button id="resumeAiBtn" type="button" class="mini-pill" hidden data-text="resumeAiFromHere">▶ Let AI move</button>
+          <button id="backToStudyBtn" type="button" class="mini-pill" hidden data-text="backToStudy">↩ Back to study</button>
+          <span id="statusMeta" dir="ltr"></span>
+        </div>
+      </div>
+
+      <div id="pvpConsentBanner" class="pvp-banner" hidden role="alert">
+        <span id="pvpConsentText"></span>
+        <div class="pvp-banner-actions">
+          <button id="pvpDeclineBtn" type="button" class="small-btn" data-text="pvpDecline">Decline</button>
+          <button id="pvpAcceptBtn" type="button" class="small-btn primary-btn" data-text="pvpAccept">Accept</button>
+        </div>
+      </div>
+
+      <section class="board-stage" aria-label="Backgammon Board">
+        <div id="boardWrap" class="board-wrap">
+          <svg id="boardSvg" viewBox="0 0 760 560" role="application" aria-label="Backgammon board"></svg>
+        </div>
+        <div id="turnControls" class="turn-controls">
+          <button id="rollBtn" type="button" class="primary-btn" data-text="rollDice">Roll dice</button>
+          <button id="doubleBtn" type="button" class="small-btn" hidden data-text="offerDouble">Double</button>
+          <button id="takeDoubleBtn" type="button" class="small-btn primary-btn" hidden data-text="takeDouble">Take</button>
+          <button id="dropDoubleBtn" type="button" class="small-btn danger-btn" hidden data-text="dropDouble">Drop</button>
+          <button id="undoStepBtn" type="button" class="small-btn" hidden data-text="undoStep">Undo step</button>
+          <button id="confirmTurnBtn" type="button" class="primary-btn" hidden data-text="confirmTurn">Confirm move</button>
+          <button id="fairnessBtn" type="button" class="small-btn" hidden data-text="fairnessBtn">Fair dice</button>
+        </div>
+      </section>
+    </div>
+
+    <aside class="side-col">
+      <div id="evalPanel" class="eval-panel" hidden>
+        <div class="eval-summary" id="evalSummary"></div>
+        <div class="eval-list" id="evalList"></div>
+      </div>
+
+      <div id="moveLog" class="move-log" aria-label="Move history"></div>
+
+      <nav id="playBar" class="action-bar" aria-label="Game controls">
+        <div class="move-slot">
+          <button id="undoBtn" type="button">
+            <span class="btn-icon" aria-hidden="true">↶</span>
+            <span class="btn-label" data-text="undo">Undo</span>
+          </button>
+          <button id="redoBtn" type="button">
+            <span class="btn-icon" aria-hidden="true">↷</span>
+            <span class="btn-label" data-text="redo">Forward</span>
+          </button>
+          <button id="swapBtn" type="button">
+            <span class="btn-icon" aria-hidden="true">⇅</span>
+            <span class="btn-label" data-text="swap">Swap</span>
+          </button>
+        </div>
+        <div id="evalSlot" class="eval-slot">
+          <button id="evalBtn" type="button" aria-pressed="false">
+            <span class="btn-icon" aria-hidden="true">◎</span>
+            <span class="btn-label" data-text="evaluate">Evaluate</span>
+          </button>
+          <select id="evalSpeedSelect" class="eval-mini-sel" aria-label="Evaluation depth">
+            <option value="fast" data-text="evalFast">Fast</option>
+            <option value="deep" selected data-text="evalDeep">Deep</option>
+          </select>
+        </div>
+        <div id="bottomEndSlot" class="end-slot">
+          <button id="newGameQuickBtn" type="button" aria-haspopup="dialog">
+            <span class="btn-icon" aria-hidden="true">↺</span>
+            <span class="btn-label" data-text="newGameShort">New game</span>
+          </button>
+          <button id="menuBtn" type="button" aria-haspopup="dialog">
+            <span class="btn-icon" aria-hidden="true">☰</span>
+            <span class="btn-label" data-text="modesMenu">Modes</span>
+          </button>
+        </div>
+      </nav>
+
+      <section id="setupBar" class="setup-bar" hidden aria-label="Endgame setup">
+        <p class="setup-hint" data-text="setupHint">Tap a point to add/remove checkers.</p>
+        <div class="setup-toggles">
+          <button id="setupToolWhite" type="button" class="pill-btn active" data-text="setupPlaceWhite">Place White</button>
+          <button id="setupToolBlack" type="button" class="pill-btn" data-text="setupPlaceBlack">Place Black</button>
+          <button id="setupToolRemove" type="button" class="pill-btn" data-text="setupRemove">Remove</button>
+        </div>
+        <div class="setup-toggles">
+          <button id="setupTurnBtn" type="button" class="pill-btn"></button>
+          <label class="inline-sel">
+            <span data-text="setupDiceLabel">Dice:</span>
+            <select id="setupDiceSelect"></select>
+          </label>
+        </div>
+        <div class="setup-actions">
+          <button id="setupStandardBtn" type="button" class="small-btn" data-text="setupStandard">Standard</button>
+          <button id="setupBearoffBtn" type="button" class="small-btn" data-text="setupBearoff">Bear-off preset</button>
+          <button id="setupShareBtn" type="button" class="small-btn" data-text="share">Share</button>
+          <button id="setupCancelBtn" type="button" class="small-btn" data-text="cancel">Cancel</button>
+          <button id="setupStartBtn" type="button" class="small-btn primary-btn" data-text="setupStart">Start game</button>
+        </div>
+      </section>
+
+      <section id="studyBar" class="study-bar" hidden aria-label="Study mode">
+        <div class="study-head">
+          <strong id="studyTitle"></strong>
+          <p id="studyNote" class="study-note"></p>
+        </div>
+        <div class="study-controls">
+          <button id="studyFirstBtn" type="button" class="small-btn" data-text="studyStartChip">Start</button>
+          <button id="studyPrevBtn" type="button" class="small-btn" data-text="studyPrev">Prev</button>
+          <button id="studyPlayBtn" type="button" class="small-btn" aria-pressed="false" data-text="studyPlay">Play</button>
+          <button id="studyNextBtn" type="button" class="small-btn" data-text="studyNext">Next</button>
+          <button id="studyEvalBtn" type="button" class="small-btn" aria-pressed="false" data-text="evaluate">Evaluate</button>
+        </div>
+        <div class="study-pills">
+          <button id="studyGuessBtn" type="button" class="pill-btn" aria-pressed="false" data-text="studyGuessMode">Guess move</button>
+          <button id="studyTakeoverBtn" type="button" class="pill-btn" data-text="studyTakeover">Play from here</button>
+          <button id="studyFlipBtn" type="button" class="pill-btn" data-text="studyFlip">Flip</button>
+          <button id="studyListBtn" type="button" class="pill-btn" data-text="studyLibrary">Library</button>
+          <button id="studyExitBtn" type="button" class="pill-btn" data-text="studyExit">Exit</button>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <!-- Help Dialog -->
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" type="submit" class="icon-close" aria-label="Close">×</button>
+    </form>
+    <section class="help-group">
+      <h3 data-text="helpRulesTitle">Rules &amp; Evaluation</h3>
+      <p data-text="helpRulesBody"></p>
+      <h3 data-text="helpFairTitle">Anti-Cheat Online Dice</h3>
+      <p data-text="helpFairBody"></p>
+    </section>
+    <section class="help-group prefs-box">
+      <h3 data-text="prefsTitle">Preferences</h3>
+      <label class="toggle-row">
+        <span data-text="soundLabel">Wood &amp; dice sound</span>
+        <input id="soundToggle" type="checkbox" checked>
+      </label>
+      <div class="pref-row">
+        <span data-text="boardThemeLabel">Board theme</span>
+        <select id="themeSelect" aria-label="Board theme">
+          <option value="walnut" data-text="themeWalnut">Classic Walnut</option>
+          <option value="sage" data-text="themeSage">Eye-Care Sage</option>
+          <option value="linen" data-text="themeLinen">Warm Linen</option>
+        </select>
+      </div>
+    </section>
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="backgammon-master.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+    <footer>
+      <p data-text="author"></p>
+      <a href="./LICENSE" dir="ltr">© 2026 TaiOne · GNU GPL-3.0-or-later (GNU Backgammon NN)</a>
+      <p class="other-apps">
+        <a id="otherApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps">View more apps by TaiOne ↗</a>
+      </p>
+    </footer>
+  </dialog>
+
+  <!-- New Game Dialog -->
+  <dialog id="newGameDialog" aria-labelledby="newGameDialogTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="newGameDialogTitle" data-text="newGameShort">New game</h2>
+      <button type="submit" class="icon-close" aria-label="Close">×</button>
+    </form>
+    <div class="newgame-opts">
+      <div class="seg-row">
+        <span data-text="playAsLabel">Play as</span>
+        <div class="seg-group">
+          <button id="optSideWhite" type="button" class="seg-btn" aria-pressed="true" data-text="sideWhite">Ivory (White)</button>
+          <button id="optSideBlack" type="button" class="seg-btn" aria-pressed="false" data-text="sideBlack">Ebony (Black)</button>
+        </div>
+      </div>
+      <div class="seg-row">
+        <span data-text="useCubeLabel">Doubling Cube</span>
+        <div class="seg-group">
+          <button id="optCubeOff" type="button" class="seg-btn" aria-pressed="true" data-text="cubeOff">Off (Single game)</button>
+          <button id="optCubeOn" type="button" class="seg-btn" aria-pressed="false" data-text="cubeOn">On (2×–64×)</button>
+        </div>
+      </div>
+      <button id="newGameBtn" type="button" class="primary-btn" data-text="newGame">Start new game</button>
+    </div>
+  </dialog>
+
+  <!-- Modes Menu Dialog -->
+  <dialog id="gameDialog" aria-labelledby="gameDialogTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="gameDialogTitle" data-text="modesMenu">Modes</h2>
+      <button type="submit" class="icon-close" aria-label="Close">×</button>
+    </form>
+    <div class="menu-stack">
+      <button id="soloAiBtn" type="button" class="menu-item">
+        <strong data-text="soloAiMode">Single-player vs AI</strong>
+        <span data-text="soloAiDesc"></span>
+      </button>
+      <button id="pvpBtn" type="button" class="menu-item">
+        <strong data-text="pvpMode">Two-player match</strong>
+        <span data-text="pvpDesc"></span>
+      </button>
+      <button id="studyLibraryBtn" type="button" class="menu-item">
+        <strong data-text="studyMode">Classic games &amp; study</strong>
+        <span data-text="studyDesc"></span>
+      </button>
+      <button id="endgameBtn" type="button" class="menu-item">
+        <strong data-text="endgameMode">Endgame setup</strong>
+        <span data-text="endgameDesc"></span>
+      </button>
+      <button id="notationBtn" type="button" class="menu-item">
+        <strong data-text="notationTitle">Save / Load notation</strong>
+        <span data-text="notationDesc"></span>
+      </button>
+    </div>
+  </dialog>
+
+  <!-- Save / Load / Share Dialog (#ioDialog) -->
+  <dialog id="ioDialog" aria-labelledby="ioDialogTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="ioDialogTitle" data-text="notationTitle">Save / Load notation</h2>
+      <button type="submit" class="icon-close" aria-label="Close">×</button>
+    </form>
+    <div class="notation-section">
+      <h3 data-text="exportTitle">Export &amp; Share</h3>
+      <div id="ioRoomRow" class="export-grid" hidden>
+        <button id="ioCopyRoomBtn" type="button" class="small-btn" data-text="pvpCopyInvite">Copy room link</button>
+        <button id="ioCopySpectateBtn" type="button" class="small-btn" data-text="pvpCopySpectate">Copy spectate link</button>
+      </div>
+      <div class="export-grid">
+        <button id="copyShareUrlBtn" type="button" class="small-btn" data-text="copyShareUrl">Copy position link</button>
+        <button id="showQrBtn" type="button" class="small-btn" data-text="showQr">QR Code</button>
+        <button id="copyXgidBtn" type="button" class="small-btn" data-text="copyXgid">Copy XGID</button>
+        <button id="copyGnubgBtn" type="button" class="small-btn" data-text="copyGnubg">Copy GNUBG ID</button>
+        <button id="copyTranscriptBtn" type="button" class="small-btn" data-text="copyTranscript">Copy transcript</button>
+        <button id="downloadTxtBtn" type="button" class="small-btn" data-text="downloadTxt">Save .txt</button>
+      </div>
+    </div>
+    <div class="notation-section">
+      <div class="import-head">
+        <h3 data-text="importTitle">Import XGID / GNUBG ID / Transcript</h3>
+        <label class="file-btn small-btn">
+          <span data-text="loadFile">Open file</span>
+          <input id="importFile" type="file" accept=".txt,.xgid,.sgf,text/plain" hidden>
+        </label>
+      </div>
+      <p class="muted" data-text="importHint"></p>
+      <textarea id="importInput" rows="4" spellcheck="false" dir="ltr" placeholder="XGID=... or GNUBG Position ID or 1. W 31: 8/5 6/5"></textarea>
+      <div class="import-actions">
+        <button id="applyImportBtn" type="button" class="small-btn primary-btn" data-text="importApply">Play now</button>
+        <button id="importToStudyBtn" type="button" class="small-btn" data-text="importToStudy">Study replay</button>
+        <button id="importToSetupBtn" type="button" class="small-btn" data-text="importToSetup">Edit in Setup</button>
+      </div>
+      <p id="importStatus" class="inline-status" role="status"></p>
+    </div>
+  </dialog>
+
+  <!-- Two-Player (Local & Online P2P) Dialog -->
+  <dialog id="pvpDialog" aria-labelledby="pvpDialogTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="pvpDialogTitle" data-text="pvpTitle">Two-Player Match</h2>
+      <button type="submit" class="icon-close" aria-label="Close">×</button>
+    </form>
+    <div class="pvp-stack">
+      <button id="startLocalPvpBtn" type="button" class="small-btn" data-text="pvpLocalBtn">Pass &amp; Play (Same device)</button>
+      <div class="pref-row">
+        <span data-text="pvpAssistLabel">Computer assist</span>
+        <select id="pvpAssistSelect" aria-label="Computer assist">
+          <option value="off" data-text="assistOff">Off</option>
+          <option value="both" data-text="assistBoth">Both sides</option>
+          <option value="white" data-text="assistWhite">White only</option>
+          <option value="black" data-text="assistBlack">Black only</option>
+        </select>
+      </div>
+      <hr>
+      <button id="hostRoomBtn" type="button" class="primary-btn" data-text="pvpHostBtn">Host online room</button>
+      <div class="join-row">
+        <input id="joinCodeInput" type="text" maxlength="4" dir="ltr" placeholder="ABCD">
+        <button id="joinRoomBtn" type="button" class="small-btn" data-text="pvpJoinBtn">Join room</button>
+        <button id="spectateRoomBtn" type="button" class="small-btn" data-text="pvpSpectateBtn">Spectate</button>
+      </div>
+      <div id="pvpActiveRoom" class="pvp-room-box" hidden>
+        <div class="room-code-big" id="pvpRoomCodeBig" dir="ltr"></div>
+        <div id="pvpRoomQr" class="qr-box"></div>
+        <div class="export-grid">
+          <button id="pvpCopyInviteBtn" type="button" class="small-btn" data-text="pvpCopyInvite">Copy room link</button>
+          <button id="pvpCopySpectateBtn" type="button" class="small-btn" data-text="pvpCopySpectate">Copy spectate link</button>
+          <button id="pvpResignBtn" type="button" class="small-btn danger-btn" data-text="pvpResign">Resign</button>
+          <button id="pvpLeaveBtn" type="button" class="small-btn" data-text="pvpLeave">Leave room</button>
+        </div>
+      </div>
+      <p id="pvpStatusText" class="inline-status" role="status"></p>
+    </div>
+  </dialog>
+
+  <!-- Study Library Dialog -->
+  <dialog id="studyDialog" aria-labelledby="studyDialogTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="studyDialogTitle" data-text="studyMode">Classic games &amp; study</h2>
+      <button type="submit" class="icon-close" aria-label="Close">×</button>
+    </form>
+    <div class="study-filter-row">
+      <input id="studySearchInput" type="search" placeholder="Search…">
+      <div class="study-cats">
+        <button type="button" class="pill-btn active" data-cat="all" data-text="catAll">All</button>
+        <button type="button" class="pill-btn" data-cat="opening" data-text="catOpening">Openings</button>
+        <button type="button" class="pill-btn" data-cat="tactic" data-text="catTactic">Tactics</button>
+        <button type="button" class="pill-btn" data-cat="endgame" data-text="catEndgame">Endgames</button>
+      </div>
+    </div>
+    <div id="studyList" class="study-list"></div>
+  </dialog>
+
+  <!-- QR Dialog -->
+  <dialog id="qrDialog" aria-labelledby="qrDialogTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="qrDialogTitle" data-text="showQr">QR Code</h2>
+      <button type="submit" class="icon-close" aria-label="Close">×</button>
+    </form>
+    <div id="qrCanvasBox" class="qr-box"></div>
+    <p id="qrUrlPreview" class="muted qr-url" dir="ltr"></p>
+  </dialog>
+
+  <!-- Fairness Audit Log Dialog -->
+  <dialog id="fairnessDialog" aria-labelledby="fairnessDialogTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="fairnessDialogTitle" data-text="fairnessTitle">Fair Dice Verification Log</h2>
+      <button type="submit" class="icon-close" aria-label="Close">×</button>
+    </form>
+    <p class="muted" data-text="fairnessDesc"></p>
+    <div id="fairnessList" class="fairness-list"></div>
+  </dialog>
+
+  <!-- Top-layer Toast -->
+  <div id="appToast" popover="manual" class="app-toast" role="status" aria-live="polite"></div>
+</body>
+</html>
