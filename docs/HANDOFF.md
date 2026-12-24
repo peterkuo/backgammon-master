@@ -12,5 +12,12 @@
 - 雙視窗 E2E（`1280×800` & `390×844`）：0 Error、0px 溢出、QR `<svg>` 180×180 實機渲染、`isMasterReady() === true`。
 
 ## Git / 發布狀態與下一步
-- 尚未初始化 Git、未提交、未推送、未寫入 `webApps`。
-- 待使用者試玩確認並指示「發布」後再行處理。
+- **本機 Git（已完成）**：已建立獨立儲存庫、`main` 分支，首次提交 `v001`（`6ae617ddfa2068f890904e80475c2220bcf65ced`，已補齊 `sitemap.xml`、`history/index.json`、`tools/publish.mjs` 並通過 `verify.mjs` 6/6）。
+- **本機測試清單（已完成）**：已登記 `backgammon-master`（「雙陸棋特級大師」）並完成 `webapp-kit/tools/catalog.mjs --refresh` 更新 `webapp-kit/webApps.html`。
+- **GitHub 遠端／Pages／公開目錄 `webApps`（受限暫停，待冷卻續跑）**：因同時間多專案批次建倉觸發 GitHub `createRepository` 頻率上限（`You have created too many repositories, too quickly`），尚未建倉與推送。待冷卻後執行以下指令即可接續完成建倉、Pages 啟用與 `webApps` 同步（沿用 `v001` 不加號）：
+  ```powershell
+  cd C:\projects\webApp\backgammon-master
+  gh repo create peterkuo/backgammon-master --public --source=. --remote=origin --push --description "Grandmaster Backgammon Web App powered by GNU Backgammon 1.00 Neural Networks (GPL-3.0), 2-ply 21-roll Expectiminimax, XGID/GNUBG import, and SHA-256 fair online dice." --homepage "https://peterkuo.github.io/backgammon-master/"
+  gh api -X POST repos/peterkuo/backgammon-master/pages -f build_type=legacy -f "source[branch]=main" -f "source[path]=/"
+  cd C:\projects\webApp\webapp-kit; node tools/publish-app.mjs backgammon-master --sync
+  ```
