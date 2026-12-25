@@ -36,3 +36,9 @@
   cd C:\projects\webApp\webapp-kit; node tools/publish-app.mjs backgammon-master --sync
   ```
 - **注意事項**：日後若從 `../backgammon` 再跑 `tools/sync-ui.mjs`，須留意保留 `v002` 新增之 R2 升級項目。
+
+## 補推與公開上架紀錄（2026-12-26）
+- **GitHub 儲存庫**：[peterkuo/backgammon-master](https://github.com/peterkuo/backgammon-master)（public，`main`）
+- **正式網址 / Pages**：[https://peterkuo.github.io/backgammon-master/](https://peterkuo.github.io/backgammon-master/)（`main` / `/` 已啟用）
+- **交付版本**：`v002`（程式提交 `3d1ebcd6092f5b9e4294be1fc157a59b4b99e0c0`，純交接紀錄不升版）
+- **公開目錄佇列**：已投遞進 `webapp-kit` `directory-queue`，待全批補推完成後合批同步至 `webApps`。
