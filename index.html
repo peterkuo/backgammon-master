@@ -5,7 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f4f1e8">
-  <meta name="description" content="Backgammon — calm offline Backgammon with 6-level 2-ply AI, exact Bear-off, XGID/GNUBG import, classic study library, and SHA-256 Commit-Reveal fair online P2P dice.">
+  <meta name="description" content="Backgammon Master — offline Grandmaster Backgammon powered by GNU Backgammon 1.00 Neural Networks (GPL-3.0), calibrated Lv.1–5 AI, exact Bear-off, XGID/GNUBG import, classic study library, and SHA-256 Commit-Reveal fair online P2P dice.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Backgammon Master">
+  <meta property="og:description" content="Grandmaster Backgammon powered by GNU Backgammon 1.00 Neural Networks (GPL-3.0), calibrated Lv.1–5 AI, exact Bear-off, XGID/GNUBG import, classic study library, and SHA-256 fair online P2P dice.">
+  <meta property="og:url" content="https://peterkuo.github.io/backgammon-master/">
   <title>Backgammon Master</title>
   <!-- web:head -->
   <link rel="canonical" href="https://peterkuo.github.io/backgammon-master/">
@@ -79,6 +83,7 @@
           <button id="undoStepBtn" type="button" class="small-btn" hidden data-text="undoStep">Undo step</button>
           <button id="confirmTurnBtn" type="button" class="primary-btn" hidden data-text="confirmTurn">Confirm move</button>
           <button id="fairnessBtn" type="button" class="small-btn" hidden data-text="fairnessBtn">Fair dice</button>
+          <button id="shareResultBtn" type="button" class="small-btn primary-btn" hidden data-text="share">Share</button>
         </div>
       </section>
     </div>
@@ -294,6 +299,7 @@
     </form>
     <div class="notation-section">
       <h3 data-text="exportTitle">Export &amp; Share</h3>
+      <button id="nativeShareBtn" type="button" class="primary-btn share-primary-btn" data-text="nativeShare">Share link</button>
       <div id="ioRoomRow" class="export-grid" hidden>
         <button id="ioCopyRoomBtn" type="button" class="small-btn" data-text="pvpCopyInvite">Copy room link</button>
         <button id="ioCopySpectateBtn" type="button" class="small-btn" data-text="pvpCopySpectate">Copy spectate link</button>
@@ -401,6 +407,15 @@
     <p class="muted" data-text="fairnessDesc"></p>
     <div id="fairnessList" class="fairness-list"></div>
   </dialog>
+
+  <!-- Global Error Escape Hatch -->
+  <div id="errorFallback" class="error-fallback" hidden role="alert">
+    <span id="errorFallbackText" data-text="errorBannerTitle">Unexpected error. Reset settings or reload to recover.</span>
+    <div class="error-fallback-actions">
+      <button id="errorResetBtn" type="button" class="small-btn" data-text="errorResetBtn">Reset settings</button>
+      <button id="errorReloadBtn" type="button" class="small-btn primary-btn" data-text="errorReloadBtn">Reload</button>
+    </div>
+  </div>
 
   <!-- Top-layer Toast -->
   <div id="appToast" popover="manual" class="app-toast" role="status" aria-live="polite"></div>

@@ -66,3 +66,32 @@ test('localized public directory names', () => {
   assert.deepEqual(Object.keys(names).sort(), Object.keys(messages).sort());
   validateDirectoryNames(names, 'backgammon-master');
 });
+
+test('R2 hygiene: OG metadata, design tokens, reduced motion, error escape hatch, zero xiangqi drift', () => {
+  const html = read('index.html');
+  assert.match(html, /<meta property="og:type" content="website">/);
+  assert.match(html, /<meta property="og:title" content="Backgammon Master">/);
+  assert.match(html, /<meta property="og:description" content="[^"]+">/);
+  assert.match(html, /id="errorFallback"/);
+  assert.match(html, /id="nativeShareBtn"/);
+  assert.match(html, /id="shareResultBtn"/);
+  assert.doesNotMatch(html, /https?:\/\/(?:unpkg|cdn|fonts\.googleapis|fonts\.gstatic)/i);
+
+  const css = read('style.css');
+  for (const tok of ['--bg:', '--surface:', '--ink:', '--accent:', '--line:', '--radius:', '--tap-min:']) {
+    assert.ok(css.includes(tok), 'Missing CSS token ' + tok);
+  }
+  assert.match(css, /:focus-visible/);
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
+
+  const app = read('app.js');
+  assert.match(app, /schemaVersion/);
+  assert.match(app, /addEventListener\('error'/);
+  assert.match(app, /addEventListener\('unhandledrejection'/);
+  assert.match(app, /navigator\.share/);
+  assert.match(app, /backgammonCanApplyUpdate/);
+
+  for (const f of ['app.js', 'site.js', 'versions.js', 'tools/history.mjs']) {
+    assert.doesNotMatch(read(f), /xiangqi/i, 'Unexpected xiangqi reference in ' + f);
+  }
+});

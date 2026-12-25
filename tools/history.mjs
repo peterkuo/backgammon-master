@@ -13,7 +13,7 @@ function enableDownload() {
   if (!/^https?:$/.test(location.protocol)) return;
   const link = document.createElement('a');
   link.href = location.pathname;
-  link.download = 'xiangqi-' + RELEASE + '.html';
+  link.download = 'backgammon-master-' + RELEASE + '.html';
   link.dataset.text = 'download';
   link.textContent = messages[document.documentElement.lang].download;
   document.querySelector('dialog footer')?.prepend(link);
@@ -28,7 +28,8 @@ function enableDownload() {
 export function fixedHTML(html, version, license) {
   const checked = html
     .replace('href="https://peterkuo.github.io/webApps/"', '')
-    .replace(/<script>\n'use strict';\n\n\/\/ Zero-dependency WebRTC P2P[\s\S]*?<\/script>/, '');
+    .replace(/<script>\n'use strict';\n\n\/\/ Zero-dependency WebRTC P2P[\s\S]*?<\/script>/, '')
+    .replace(/<script>\n\/\/ Backgammon P2P Networking[\s\S]*?<\/script>/, '');
   if (!/^v\d{3,}$/.test(version) || !html.includes("const RELEASE = '"+version+"';") ||
       !html.includes('<head>') || !html.includes('</body>') ||
       !license.trim() || !html.includes(license.trim().replaceAll('&','&amp;').replaceAll('<','&lt;')) ||
@@ -36,7 +37,7 @@ export function fixedHTML(html, version, license) {
     throw Error('Review offline content and license before archiving '+version);
 
   // Support the starter's storage methods. Fail closed for other persistence schemes.
-  const key = 'archive:xiangqi:'+version+':';
+  const key = 'archive:backgammon-master:'+version+':';
   const isolated = html.replace(/\blocalStorage\.(getItem|setItem|removeItem)\(/g,
     (_,method)=>"localStorage."+method+"('"+key+"' + ");
   if (/\blocalStorage\b|sessionStorage|indexedDB|document\.cookie|caches\.|navigator\.storage/.test(
