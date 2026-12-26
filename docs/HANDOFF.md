@@ -42,3 +42,23 @@
 - **正式網址 / Pages**：[https://peterkuo.github.io/backgammon-master/](https://peterkuo.github.io/backgammon-master/)（`main` / `/` 已啟用）
 - **交付版本**：`v002`（程式提交 `3d1ebcd6092f5b9e4294be1fc157a59b4b99e0c0`，純交接紀錄不升版）
 - **公開目錄佇列**：已投遞進 `webapp-kit` `directory-queue`，待全批補推完成後合批同步至 `webApps`。
+
+## `v003` 評審意見修繕（2026-12-26）
+依 [`docs/REVIEW.md`](REVIEW.md)（原評分 79）完成關鍵 Bug 與 Top 3 高槓桿升級：
+1. **修復三大功能破口並直上 Lv.6 特級大師**：
+   - 實作題庫 `#studyGuessBtn` 猜棋互動流程（`initStudyGuessState`、`handleStudyGuessClick`、`boardsMatch` 比對正解盤面、單步撤回與答對自動推進）。
+   - 修正 `renderBoard()` 執黑（`flipped === true`）時格號標反 Bug，黑方內盤穩定標為 `1–6`。
+   - 補齊 P2P `online` 模式按「新一局／再來一局」的 `new-game-req` / `new-game-res` 同意制同步（斷線或觀戰則安全離房切回單人）；匯入無歷史步數之 XGID 至題庫時改於 `#importStatus` 顯示明確提示。
+   - 預設開局 `aiLevel` 調升為 **Lv.6（GNUbg 1.00 NN）**；`#evalPanel` 標示引擎來源（`GNUbg NN` / `Lite`）並於權重就緒時自動重算；`#statusMeta` 新增 Pip 領先差。
+2. **主頁瘦身與手機首屏最佳化**：
+   - 將 `#language` 移入 `#helpDialog` 偏好設定區，手機 `390px` 頂部列維持單行不換行。
+   - 移除 `#playBar` 冗餘的 `#evalSpeedSelect`（固定使用 P95 僅 26ms 的 Deep 2-ply 評估）。
+   - 手機端（`≤ 900px`）將 `#moveLog` 收合為可展開的單行最新一手摘要鈕 `#moveLogToggle`，把高頻操作列拉回拇指熱區。
+3. **對齊分享語意與終局流**：
+   - `#nativeShareBtn` 在非預設開局盤面或線上房間時帶入 `?xgid=` / `?room=` 連結，文案更新為「分享目前盤面（含連結）」。
+   - 終局 `#turnControls` 在 `#shareResultBtn` 旁新增 `#playAgainBtn`（「再來一局」），分享文字動態帶出勝負、AI 等級與 WinType。
+4. **驗證結果**：
+   - `node tools/offline.mjs` 重建 `offline.html`（`v003`）PASS。
+   - `node --test tools/verify.mjs`：**8/8 PASS**（含新增 `v003` 回歸斷言）。
+   - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs backgammon-master`：**0 error(s), 0 warn(s)**。
+   - `node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs backgammon-master`：**5/5 gates PASS**。

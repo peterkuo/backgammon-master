@@ -296,6 +296,16 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
   gap: 8px;
   flex-wrap: wrap;
 }
+.eval-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  vertical-align: middle;
+}
 .eval-list {
   display: flex;
   flex-direction: column;
@@ -314,6 +324,37 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
   cursor: pointer;
 }
 .eval-row:hover { background: var(--accent-soft); }
+
+.move-log-toggle {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: 7px 12px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
+  box-shadow: var(--shadow-sm);
+  text-align: left;
+}
+.move-log-toggle #moveLogSummary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.move-log-chevron {
+  flex-shrink: 0;
+  color: var(--muted);
+  transition: transform 0.15s ease;
+}
+.move-log-toggle[aria-expanded="true"] .move-log-chevron {
+  transform: rotate(180deg);
+}
 
 .move-log {
   background: var(--surface);
@@ -366,7 +407,7 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
   gap: 6px;
 }
 .move-slot { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.eval-slot { grid-template-columns: minmax(0, 1fr) auto; }
+.eval-slot { grid-template-columns: minmax(0, 1fr); }
 .end-slot { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
 .action-bar button {
@@ -625,11 +666,12 @@ dialog::backdrop {
     grid-template-columns: minmax(0, 1fr);
     gap: 10px;
   }
-  #language { min-width: 6.4rem; max-width: 8.6rem; }
-  #levelSelect { min-width: 6.2rem; max-width: 8.2rem; }
-  .move-log { max-height: 150px; min-height: 90px; }
-  .topbar { gap: 6px; }
-  .top-controls { gap: 5px; width: 100%; justify-content: flex-start; }
+  #levelSelect { min-width: 6.2rem; max-width: 10.5rem; }
+  .move-log-toggle { display: flex; }
+  .move-log { display: none; max-height: 150px; min-height: 84px; }
+  .move-log.is-expanded { display: flex; }
+  .topbar { gap: 6px; flex-wrap: nowrap; }
+  .top-controls { gap: 5px; flex-wrap: nowrap; flex-shrink: 0; }
   select, button { padding: 5px 9px; font-size: 0.85rem; }
 }
 

@@ -95,3 +95,23 @@ test('R2 hygiene: OG metadata, design tokens, reduced motion, error escape hatch
     assert.doesNotMatch(read(f), /xiangqi/i, 'Unexpected xiangqi reference in ' + f);
   }
 });
+
+test('v003 REVIEW fixes: default Lv.6, study guess mode, black point numbering, streamlined UI, share & playAgain', () => {
+  const html = read('index.html');
+  assert.match(html, /id="playAgainBtn"/);
+  assert.match(html, /id="moveLogToggle"/);
+  assert.doesNotMatch(html, /id="evalSpeedSelect"/);
+  // #language moved into #helpDialog preferences, not in .top-controls
+  const topControls = html.match(/<div class="top-controls">[\s\S]*?<\/div>/)?.[0] || '';
+  assert.doesNotMatch(topControls, /id="language"/);
+  const helpDialog = html.match(/<dialog id="helpDialog"[\s\S]*?<\/dialog>/)?.[0] || '';
+  assert.match(helpDialog, /id="language"/);
+
+  const app = read('app.js');
+  assert.match(app, /let aiLevel = 6;/);
+  assert.match(app, /handleStudyGuessClick/);
+  assert.match(app, /useBlackNumbers\s*=\s*flipped/);
+  assert.match(app, /new-game-req/);
+  assert.match(app, /importStudyNoMoves/);
+  assert.match(app, /getPositionOrCleanShareUrl/);
+});

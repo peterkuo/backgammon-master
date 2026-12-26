@@ -157,7 +157,10 @@
   function evaluatePosition(state, level, opts) {
     const o = opts || {};
     const oppLevel = o.opponentLevel || 6;
-    if (!NN.isReady()) return Lite.evaluatePosition(state, level || 6, o);
+    if (!NN.isReady()) {
+      const liteRes = Lite.evaluatePosition(state, level || 6, o);
+      return { ...liteRes, engine: 'lite' };
+    }
     if (state.phase === 'move' && state.dice) {
       const turns = evaluateTurns(state, 6, { opponentLevel: oppLevel, twoPlyK: o.twoPlyK != null ? o.twoPlyK : 4 });
       const top = turns[0] || null;
@@ -166,12 +169,13 @@
         turns: turns.slice(0, 6),
         eval: top ? top.eval : NN.evaluateBoard(state, state.turn, false),
         displayWin: top ? top.displayWin : 0.5,
-        displayEquity: top ? top.displayEquity : 0
+        displayEquity: top ? top.displayEquity : 0,
+        engine: 'gnubg'
       };
     }
     const ev = NN.evaluateBoard(state, state.turn, false);
     const adj = Lite.adjustForOpponent(ev, oppLevel);
-    return { bestTurn: null, turns: [], eval: ev, displayWin: adj.displayWin, displayEquity: adj.displayEquity };
+    return { bestTurn: null, turns: [], eval: ev, displayWin: adj.displayWin, displayEquity: adj.displayEquity, engine: 'gnubg' };
   }
 
   function evaluateCubeDecision(state, level) {
