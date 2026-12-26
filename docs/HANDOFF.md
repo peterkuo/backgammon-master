@@ -62,3 +62,31 @@
    - `node --test tools/verify.mjs`：**8/8 PASS**（含新增 `v003` 回歸斷言）。
    - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs backgammon-master`：**0 error(s), 0 warn(s)**。
    - `node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs backgammon-master`：**5/5 gates PASS**。
+
+## `v004` 滿版棋盤、方向／OFF 提示、上一步高亮與頂部列語言選單回歸修復（2026-12-26）
+依使用者截圖回饋與姊妹版 `backgammon` `v004` 方向同步完成（保留 `v003` `useBlackNumbers`、猜棋模式與預設 Lv.6）：
+1. **滿版放大與單屏佈局（`style.css`、`index.html`、`app.js`）**：
+   - 桌機（`@media (min-width: 901px)`，置於基礎規則之後避免被覆蓋）採 `height: 100dvh; overflow: hidden;`、`.layout` 放寬至 `max-width: 1800px` 與 `grid-template-columns: minmax(0, 1fr) clamp(296px, 23vw, 356px)`。
+   - `.board-stage` 僅於桌機設 `flex: 1 1 0; min-height: 0;`（避免手機直向高度塌陷導致操作列蓋過棋盤）；`.board-wrap` 採 `container-type: size; flex: 1 1 0; min-height: 0;`，`#boardSvg` 以 `width: min(100cqw, calc(100cqh * var(--board-ratio, 1.2607)))` / `height: min(100cqh, calc(100cqw / var(--board-ratio, 1.2607)))` 滿版等比放大，並將木框樣式移至 `#boardSvg` 本體。
+   - 無加倍骰時動態收窄左側空槽為 `viewBox="0 0 706 560"`（`--board-ratio: 1.2607`），啟用加倍骰時自動展開為 `760×560`（`--board-ratio: 1.3571`）。
+   - 右欄 `.move-log` 設 `flex: 1 1 0; min-height: 120px; max-height: none;`，操作列貼底對齊。
+   - 手機（`≤ 900px`）收斂左右 padding 至 `6px` 撐滿棋盤寬度（`390px` 下棋盤寬 `378px`），維持 `0px` 水平溢出與首屏完整操作列。
+2. **行進方向箭頭、OFF 標示與上一步移動高亮（`app.js`）**：
+   - 中央 Bar 上下端加入 `←` / `→` 方向箭頭（`opacity: 0.78`），右側收子槽空時淡顯 `OFF`。
+   - 針對最近一手（或目前檢視之歷史手，排除 `setup`/`study` 避免跨模式污染）於棋盤標記起點（虛線淡金框 `#d9a441`＋空心圓點）與終點（淡金高亮＋實心圓點），收子至 `OFF` 亦淡金框標示。
+3. **修復頂部列缺少語言選單（`index.html`、`style.css`、`tools/verify.mjs`）**：
+   - 查明 `v003` 曾將 `#language` 移入 `#helpDialog` 偏好設定區，與 `TWO-PLAYER-GAME-SPEC.md` 頂部列規範不符。已將 `#language` 移回 `.top-controls`（`[難度選單 | 語言選單 | 分享 | ?]`）並移除 `#helpDialog` 重複節點；手機端 `.topbar`/`.top-controls` 允許換行並限寬，實測 `390×844` 維持 `44px` 觸控高度、單列對齊且 `0px` 溢出。
+4. **驗證結果**：
+   - `node tools/offline.mjs` 重建 `offline.html`（`v004`）PASS。
+   - `node --test tools/verify.mjs`：**8/8 PASS**（已更新 `#language` 回歸斷言並補齊 `v004` 靜態檢查）。
+   - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs backgammon-master`：**0 error(s), 0 warn(s)**。
+   - `node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs backgammon-master`：**5/5 gates PASS**。
+   - 無頭 Edge CDP 實測與截圖檢視（`0` 筆 `console.error`/`pageerror`）：
+     - `1280×800`：`svg 787×624`、`moveLogH 624`、`rollBottom === playBarBottom === 790`、`0px` 溢出、`#language` 可見且 Hit-Test 通過。
+     - `1440×900`：`svg 913×724`、`moveLogH 724`、`rollBottom === playBarBottom === 890`、`0px` 溢出。
+     - `390×844`（含 `de`、`ar` RTL）：`svg 378×301`、`rollBottom 523`、`playBarBottom 733`（`de`/`ar` 為 `711`）、無重疊、`0px` 溢出。
+     - 動態 `viewBox`：加倍骰開 `0 0 760 560`（`1.3571`）／關 `0 0 706 560`（`1.2607`）；上一步高亮實測 `31: 24/21 24/23`（虛線起點 1＋實線終點 2）。
+5. **既有限制觀察／待確認**：
+   - `mobile-ar-390x844` 觀察到既有 `locales.js` 阿拉伯文 `statusOpening` 等部分文案回退英文（非本次 `v004` 範圍，未更動）。
+   - 姊妹版 `backgammon`（`v004`）先前 diff 中亦將 `.board-stage { flex: 1 1 0; }` 置於全域且 `@media (min-width: 901px)` 置於 `.move-log` 基礎規則之前，建議提醒該對話複核手機重疊與桌機 `.move-log` 高度問題（本次未跨專案修改）。
+   - 已提交並推送 `v004` 至 GitHub `main`（Pages：[https://peterkuo.github.io/backgammon-master/](https://peterkuo.github.io/backgammon-master/)）並投遞公開目錄同步佇列。

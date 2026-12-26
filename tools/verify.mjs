@@ -96,16 +96,24 @@ test('R2 hygiene: OG metadata, design tokens, reduced motion, error escape hatch
   }
 });
 
-test('v003 REVIEW fixes: default Lv.6, study guess mode, black point numbering, streamlined UI, share & playAgain', () => {
+test('v003/v004 fixes: default Lv.6, study guess mode, black point numbering, topbar #language, full-bleed board & last-move cues', () => {
   const html = read('index.html');
   assert.match(html, /id="playAgainBtn"/);
   assert.match(html, /id="moveLogToggle"/);
   assert.doesNotMatch(html, /id="evalSpeedSelect"/);
-  // #language moved into #helpDialog preferences, not in .top-controls
+  assert.match(html, /id="boardSvg"\s+viewBox="0 0 706 560"/);
+  // TWO-PLAYER-GAME-SPEC: #language must live in .top-controls and not be duplicated in #helpDialog
   const topControls = html.match(/<div class="top-controls">[\s\S]*?<\/div>/)?.[0] || '';
-  assert.doesNotMatch(topControls, /id="language"/);
+  assert.match(topControls, /id="language"/);
   const helpDialog = html.match(/<dialog id="helpDialog"[\s\S]*?<\/dialog>/)?.[0] || '';
-  assert.match(helpDialog, /id="language"/);
+  assert.doesNotMatch(helpDialog, /id="language"/);
+
+  const css = read('style.css');
+  assert.match(css, /height:\s*100dvh/);
+  assert.match(css, /max-width:\s*1800px/);
+  assert.match(css, /container-type:\s*size/);
+  assert.match(css, /--board-ratio,\s*1\.2607/);
+  assert.match(css, /clamp\(296px,\s*23vw,\s*356px\)/);
 
   const app = read('app.js');
   assert.match(app, /let aiLevel = 6;/);
@@ -114,4 +122,10 @@ test('v003 REVIEW fixes: default Lv.6, study guess mode, black point numbering, 
   assert.match(app, /new-game-req/);
   assert.match(app, /importStudyNoMoves/);
   assert.match(app, /getPositionOrCleanShareUrl/);
+  assert.match(app, /--board-ratio/);
+  assert.match(app, /const svgW = hasCube \? 760 : 706;/);
+  assert.match(app, /lastFromSet/);
+  assert.match(app, /lastToSet/);
+  assert.match(app, /barDirTop/);
+  assert.match(app, /offCue\.textContent = 'OFF';/);
 });
