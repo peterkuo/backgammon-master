@@ -49,3 +49,4 @@
 - （2026-12-25 已完成 `v002` 規範升級、UI 打磨與 `v001` 封存）
 - `2026-12-26`｜`v004` 修復 `v003` 誤移 `#language` 回歸｜`v003` 曾把 `#language` 移入 `#helpDialog`，導致違反 `TWO-PLAYER-GAME-SPEC.md` 頂部列規範；已移回 `.top-controls` 並在手機端限寬支援 `390×844` 零溢出。
 - `2026-12-26`｜`v004` CSS 踩坑｜`@media (min-width: 901px)` 若寫在 `.move-log` 基礎規則之前會被 `max-height: 260px` 覆蓋；且 `.board-stage { flex: 1 1 0; min-height: 0; }` 若放在全域會讓手機直向棋盤高度塌陷為 `0`、導致操作列直接蓋過棋盤。務必將兩者都放在基礎規則之後的桌機 `@media (min-width: 901px)` 內，並用實機／無頭截圖複核。
+- `2026-12-27`｜`v005` 象棋式滿高左欄棋盤＋全控右欄｜移除 `.board-col`，左欄 `<section class="board-stage">` 只放棋盤 SVG，右欄 `.side-col` 集中所有控制列（含 `#moveLogToggle`、`#playAgainBtn`、`#shareResultBtn`）；桌機 `1280×800` 棋盤達 `935×742`（+41%）、`1440×900` 達 `1056×838`（+34%）、`1920×1080` 達 `1336×1060`；手機用 `.side-col { display: contents; }`＋`order` 維持操作順序。`.topbar` 內 `#levelSelect` 設 `flex-grow: 1.14` 並略縮內距，避免 `1280×800` 下 `Lv.6 特級大師` 被原生箭頭裁切。

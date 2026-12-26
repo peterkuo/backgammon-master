@@ -90,3 +90,25 @@
    - `mobile-ar-390x844` 觀察到既有 `locales.js` 阿拉伯文 `statusOpening` 等部分文案回退英文（非本次 `v004` 範圍，未更動）。
    - 姊妹版 `backgammon`（`v004`）先前 diff 中亦將 `.board-stage { flex: 1 1 0; }` 置於全域且 `@media (min-width: 901px)` 置於 `.move-log` 基礎規則之前，建議提醒該對話複核手機重疊與桌機 `.move-log` 高度問題（本次未跨專案修改）。
    - 已提交並推送 `v004` 至 GitHub `main`（Pages：[https://peterkuo.github.io/backgammon-master/](https://peterkuo.github.io/backgammon-master/)）並投遞公開目錄同步佇列。
+
+## `v005` 象棋式滿高左欄棋盤＋全控右欄重構（2026-12-27）
+依使用者與姊妹版 `backgammon` `v005` 同步通知完成（未觸動 `backgammon`、未覆寫 `v002`–`v004` 既有功能與 `LICENSE`）：
+1. **架構重構（`index.html`、`style.css`）**：
+   - 移除 `.board-col` 包裝：左欄 `<section class="board-stage">` **100% 只放棋盤 SVG**（`#boardWrap > #boardSvg`）。
+   - 右欄 `<aside class="side-col">` 依序集中所有元件：`.topbar` → `.status-bar` → `#pvpConsentBanner` → `#turnControls`（保留 `#playAgainBtn` 與 `#shareResultBtn`）→ `#evalPanel`（維持無 `#evalSpeedSelect`）→ `#moveLogToggle`（保留手機折疊鈕）→ `#moveLog` → `#playBar` → `#setupBar` → `#studyBar`。
+   - 桌機（`@media (min-width: 901px)`，置於基礎規則之後）：`100dvh` 單屏滿高、`.layout` 放寬至 `max-width: 1920px` 與 `grid-template-columns: minmax(0, 1fr) clamp(304px, 24vw, 360px)`、左欄 `container-type: size` 等比滿版放大；`.topbar` 改直排雙列並讓 `#levelSelect`（`flex-grow: 1.14`）與 `#language`（`flex: 1 1 0`）於 `1280×800` 完整顯示不裁切。
+   - 手機（`@media (max-width: 900px)`）：採 `.layout { display: flex; flex-direction: column; }` ＋ `.side-col { display: contents; }` 搭配 `order` 維持「頂部列 → 狀態列 → 橫幅 → 滿寬棋盤 → 拇指區擲骰 → 評估 → 棋譜收合鈕 → 棋譜 → 操作列 → 殘局／打譜列」。
+2. **排查 `#language` 選單與全域 `[hidden]`**：
+   - `#language` 已於 `v004`（`bb2d55a`）移回 `.top-controls` 且無任何程式邏輯隱藏（實測 19 選項＝`auto`＋18 語系、未被遮擋、未重複出現在 `#helpDialog`）；先前截圖遺失應來自 `v003` 舊版或瀏覽器／Pages 快取。
+   - 全域 `[hidden] { display: none !important; }` 已存在於 `style.css` 第 46 行，實測全數 `[hidden]` 元素 `display === 'none'`。
+3. **驗證與回歸（`tools/verify.mjs` 升至 8/8）**：
+   - `node tools/offline.mjs` 重建 `offline.html`（`v005`）PASS。
+   - `node --test tools/verify.mjs`：**8/8 PASS**（新增 `.board-col` 移除、左欄純棋盤、右欄順序、`[hidden] { display: none !important; }`、`max-width: 1920px`、`clamp(304px, 24vw, 360px)` 與 `display: contents` 靜態斷言）。
+   - `stability-lint backgammon-master`：**0 error(s), 0 warn(s)**。
+   - `stability-smoke backgammon-master`：**5/5 gates PASS**。
+   - 無頭 Edge CDP 實測＋截圖視覺複核（`0` 筆 `console.error`/`pageerror`/HTTP≥400、`hiddenFail: []`、`hitFails: []`、`tapSmall: []`、`nnReady: true`）：
+     - `1280×800`（含 `zh-TW`、`de`、`ar` RTL、評估面板、題庫模式）：棋盤 **`935×742`**（較 `v004` `787×624` 面積 **+41%**），`Lv.6 特級大師` 與 `繁體中文` 皆完整不裁切，`playBarBottom: 790`，`overflowX: 0`。
+     - `1440×900`：棋盤 **`1056×838`**（較 `v004` `913×724` 面積 **+34%**），`playBarBottom: 890`，`overflowX: 0`。
+     - `1920×1080`：棋盤 **`1336×1060`**（滿高），`playBarBottom: 1070`，`overflowX: 0`。
+     - `390×844`（`zh-TW`、`de`、`ar` RTL）：棋盤 `378×301`，`rollRect` 位於 `479–523`（`de`/`ar` `457–501`），`playBarBottom: 731`（`de`/`ar` `709`），`overflowX: 0`。
+   - **交付狀態**：已提交並推送 `v005` 至 GitHub `main`（Pages：[https://peterkuo.github.io/backgammon-master/](https://peterkuo.github.io/backgammon-master/)）並投遞公開目錄同步佇列；既有 `ar` 部分文案回退英文維持現狀未更動。

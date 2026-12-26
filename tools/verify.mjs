@@ -96,12 +96,25 @@ test('R2 hygiene: OG metadata, design tokens, reduced motion, error escape hatch
   }
 });
 
-test('v003/v004 fixes: default Lv.6, study guess mode, black point numbering, topbar #language, full-bleed board & last-move cues', () => {
+test('v003–v005 fixes: default Lv.6, study guess mode, black point numbering, topbar #language, xiangqi full-height board-left layout & last-move cues', () => {
   const html = read('index.html');
   assert.match(html, /id="playAgainBtn"/);
   assert.match(html, /id="moveLogToggle"/);
   assert.doesNotMatch(html, /id="evalSpeedSelect"/);
   assert.match(html, /id="boardSvg"\s+viewBox="0 0 706 560"/);
+  // v005 xiangqi-style layout: left board-stage holds only the board SVG; all controls live in .side-col
+  assert.doesNotMatch(html, /class="board-col"/);
+  const boardStage = html.match(/<section class="board-stage"[\s\S]*?<\/section>/)?.[0] || '';
+  assert.match(boardStage, /id="boardSvg"/);
+  assert.doesNotMatch(boardStage, /id="turnControls"|class="topbar"|class="status-bar"/);
+  const sideCol = html.match(/<aside class="side-col">[\s\S]*?<\/aside>/)?.[0] || '';
+  const sideOrder = ['class="topbar"', 'class="status-bar"', 'id="pvpConsentBanner"', 'id="turnControls"', 'id="evalPanel"', 'id="moveLogToggle"', 'id="moveLog"', 'id="playBar"', 'id="setupBar"', 'id="studyBar"'];
+  let prevIdx = -1;
+  for (const token of sideOrder) {
+    const idx = sideCol.indexOf(token);
+    assert.ok(idx > prevIdx, `Expected ${token} inside .side-col in order`);
+    prevIdx = idx;
+  }
   // TWO-PLAYER-GAME-SPEC: #language must live in .top-controls and not be duplicated in #helpDialog
   const topControls = html.match(/<div class="top-controls">[\s\S]*?<\/div>/)?.[0] || '';
   assert.match(topControls, /id="language"/);
@@ -109,11 +122,13 @@ test('v003/v004 fixes: default Lv.6, study guess mode, black point numbering, to
   assert.doesNotMatch(helpDialog, /id="language"/);
 
   const css = read('style.css');
+  assert.match(css, /\[hidden\]\s*\{\s*display:\s*none\s*!important;\s*\}/);
   assert.match(css, /height:\s*100dvh/);
-  assert.match(css, /max-width:\s*1800px/);
+  assert.match(css, /max-width:\s*1920px/);
   assert.match(css, /container-type:\s*size/);
   assert.match(css, /--board-ratio,\s*1\.2607/);
-  assert.match(css, /clamp\(296px,\s*23vw,\s*356px\)/);
+  assert.match(css, /clamp\(304px,\s*24vw,\s*360px\)/);
+  assert.match(css, /display:\s*contents/);
 
   const app = read('app.js');
   assert.match(app, /let aiLevel = 6;/);

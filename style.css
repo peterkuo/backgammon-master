@@ -66,15 +66,15 @@ body {
 
 .layout {
   width: 100%;
-  max-width: 1800px;
+  max-width: 1920px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(296px, 23vw, 356px);
-  gap: 12px;
+  grid-template-columns: minmax(0, 1fr) clamp(304px, 24vw, 360px);
+  gap: 14px;
   align-items: stretch;
 }
 
-.board-col, .side-col {
+.side-col {
   min-width: 0;
   min-height: 0;
   display: flex;
@@ -665,7 +665,7 @@ dialog::backdrop {
   100% { opacity: 0; }
 }
 
-/* Desktop full-viewport single-screen layout */
+/* Desktop full-viewport xiangqi-style layout: 100% board left, all controls right */
 @media (min-width: 901px) {
   body {
     height: 100vh;
@@ -676,18 +676,48 @@ dialog::backdrop {
     height: 100%;
     min-height: 0;
   }
-  .board-col, .side-col {
+  .board-stage {
+    height: 100%;
+    min-height: 0;
+    width: 100%;
+  }
+  .side-col {
     height: 100%;
     min-height: 0;
   }
-  .board-stage {
+  .topbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--line);
+  }
+  .top-controls {
+    width: 100%;
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
+  #levelSelect, #language {
+    min-width: 0;
     flex: 1 1 0;
+    padding: 6px 4px 6px 6px;
+    font-size: 0.82rem;
+  }
+  #levelSelect {
+    flex-grow: 1.14;
+  }
+  .turn-controls {
+    justify-content: stretch;
     min-height: 0;
+  }
+  .turn-controls button:not([hidden]) {
+    flex: 1 1 auto;
   }
   .board-wrap {
     container-type: size;
     flex: 1 1 0;
     min-height: 0;
+    height: 100%;
   }
   #boardSvg {
     width: min(100cqw, calc(100cqh * var(--board-ratio, 1.2607)));
@@ -698,14 +728,14 @@ dialog::backdrop {
   }
   .move-log {
     flex: 1 1 0;
-    min-height: 120px;
+    min-height: 100px;
     max-height: none;
   }
   .action-bar {
     flex-shrink: 0;
   }
   .setup-bar, .study-bar {
-    max-height: 46vh;
+    max-height: 44vh;
     overflow-y: auto;
     flex-shrink: 0;
   }
@@ -718,20 +748,31 @@ dialog::backdrop {
     padding-right: max(6px, env(safe-area-inset-right, 0px));
   }
   .layout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
   }
+  .side-col {
+    display: contents;
+  }
+  .topbar { order: 1; gap: 6px; flex-wrap: wrap; }
+  .status-bar { order: 2; }
+  #pvpConsentBanner { order: 3; }
+  .board-stage { order: 4; }
+  #turnControls { order: 5; }
+  #evalPanel { order: 6; }
+  #moveLogToggle { order: 7; display: flex; }
+  #moveLog { order: 8; display: none; max-height: 150px; min-height: 84px; }
+  #moveLog.is-expanded { display: flex; }
+  #playBar { order: 9; }
+  #setupBar, #studyBar { order: 10; }
   #boardSvg {
     padding: 4px;
     border-radius: 12px;
   }
-  .topbar { gap: 6px; flex-wrap: wrap; }
   .top-controls { width: 100%; justify-content: flex-end; gap: 5px; flex-wrap: wrap; }
   #levelSelect { min-width: 0; flex: 1 1 92px; max-width: 132px; }
   #language { min-width: 0; flex: 1 1 96px; max-width: 136px; }
-  .move-log-toggle { display: flex; }
-  .move-log { display: none; max-height: 150px; min-height: 84px; }
-  .move-log.is-expanded { display: flex; }
   select, button { padding: 5px 9px; font-size: 0.85rem; }
 }
 

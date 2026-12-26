@@ -36,7 +36,13 @@
 </head>
 <body>
   <main class="layout">
-    <div class="board-col">
+    <section class="board-stage" aria-label="Backgammon Board">
+      <div id="boardWrap" class="board-wrap">
+        <svg id="boardSvg" viewBox="0 0 706 560" role="application" aria-label="Backgammon board"></svg>
+      </div>
+    </section>
+
+    <aside class="side-col">
       <header class="topbar">
         <div class="title-group">
           <strong id="appTitle" data-text="appTitle">Backgammon</strong>
@@ -71,25 +77,18 @@
         </div>
       </div>
 
-      <section class="board-stage" aria-label="Backgammon Board">
-        <div id="boardWrap" class="board-wrap">
-          <svg id="boardSvg" viewBox="0 0 706 560" role="application" aria-label="Backgammon board"></svg>
-        </div>
-        <div id="turnControls" class="turn-controls">
-          <button id="rollBtn" type="button" class="primary-btn" data-text="rollDice">Roll dice</button>
-          <button id="doubleBtn" type="button" class="small-btn" hidden data-text="offerDouble">Double</button>
-          <button id="takeDoubleBtn" type="button" class="small-btn primary-btn" hidden data-text="takeDouble">Take</button>
-          <button id="dropDoubleBtn" type="button" class="small-btn danger-btn" hidden data-text="dropDouble">Drop</button>
-          <button id="undoStepBtn" type="button" class="small-btn" hidden data-text="undoStep">Undo step</button>
-          <button id="confirmTurnBtn" type="button" class="primary-btn" hidden data-text="confirmTurn">Confirm move</button>
-          <button id="fairnessBtn" type="button" class="small-btn" hidden data-text="fairnessBtn">Fair dice</button>
-          <button id="playAgainBtn" type="button" class="small-btn primary-btn" hidden data-text="playAgain">Play again</button>
-          <button id="shareResultBtn" type="button" class="small-btn" hidden data-text="share">Share</button>
-        </div>
-      </section>
-    </div>
+      <div id="turnControls" class="turn-controls">
+        <button id="rollBtn" type="button" class="primary-btn" data-text="rollDice">Roll dice</button>
+        <button id="doubleBtn" type="button" class="small-btn" hidden data-text="offerDouble">Double</button>
+        <button id="takeDoubleBtn" type="button" class="small-btn primary-btn" hidden data-text="takeDouble">Take</button>
+        <button id="dropDoubleBtn" type="button" class="small-btn danger-btn" hidden data-text="dropDouble">Drop</button>
+        <button id="undoStepBtn" type="button" class="small-btn" hidden data-text="undoStep">Undo step</button>
+        <button id="confirmTurnBtn" type="button" class="primary-btn" hidden data-text="confirmTurn">Confirm move</button>
+        <button id="fairnessBtn" type="button" class="small-btn" hidden data-text="fairnessBtn">Fair dice</button>
+        <button id="playAgainBtn" type="button" class="small-btn primary-btn" hidden data-text="playAgain">Play again</button>
+        <button id="shareResultBtn" type="button" class="small-btn" hidden data-text="share">Share</button>
+      </div>
 
-    <aside class="side-col">
       <div id="evalPanel" class="eval-panel" hidden>
         <div class="eval-summary" id="evalSummary"></div>
         <div class="eval-list" id="evalList"></div>
