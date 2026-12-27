@@ -91,6 +91,10 @@
    - 姊妹版 `backgammon`（`v004`）先前 diff 中亦將 `.board-stage { flex: 1 1 0; }` 置於全域且 `@media (min-width: 901px)` 置於 `.move-log` 基礎規則之前，建議提醒該對話複核手機重疊與桌機 `.move-log` 高度問題（本次未跨專案修改）。
    - 已提交並推送 `v004` 至 GitHub `main`（Pages：[https://peterkuo.github.io/backgammon-master/](https://peterkuo.github.io/backgammon-master/)）並投遞公開目錄同步佇列。
 
+## `v006` Wave 2 棋類 `v2`＋`R163` 原地對齊（2026-12-27，未跑舊 `sync-ui.mjs`）
+- **保留大師版全部強項**：未更動 `ai.js`、`lite-ai.js`、`vendor/gnubg-nn.js`、`engine.js`、`config.js`，完整保留預設 **Lv.6（GNUbg 1.00 NN）**、`useBlackNumbers`、`#playAgainBtn`、`#moveLogToggle` 與 `GPL-3.0-or-later` 內嵌離線版。
+- **對齊項目**：`#language` 收進 `#helpDialog` 頂端（同步更新 `tools/verify.mjs` 舊斷言）並將手機 `.topbar` 鎖單行 ≤52px、`#playBar` 6 欄緊湊單排 `48px` 高；新增 `R163` 護眼背景與功能區同步配色（6 組預設色票＋自訂 `<input type="color">`、深色模式棋盤微降亮度 `0.93`）；新增 `#evalBar` 細長勝率條（0px 擠移）、終局 `#reviewStrip` 覆盤找 3 大失誤＋迷你 SVG 曲線＋`backgammon-master.mistakes` 錯題本分頁、猜招 v2（暫停評估、±3% 好手同認、`?study=...&challenge=1` 不破梗分享）；進行中 `#newGameBtn` 與 `#pvpResignBtn` 3 秒二次確認（R099）；18 語系補齊。
+
 ## `v005` 象棋式滿高左欄棋盤＋全控右欄重構（2026-12-27）
 依使用者與姊妹版 `backgammon` `v005` 同步通知完成（未觸動 `backgammon`、未覆寫 `v002`–`v004` 既有功能與 `LICENSE`）：
 1. **架構重構（`index.html`、`style.css`）**：

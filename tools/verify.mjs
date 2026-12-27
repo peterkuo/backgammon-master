@@ -115,11 +115,11 @@ test('v003–v005 fixes: default Lv.6, study guess mode, black point numbering, 
     assert.ok(idx > prevIdx, `Expected ${token} inside .side-col in order`);
     prevIdx = idx;
   }
-  // TWO-PLAYER-GAME-SPEC: #language must live in .top-controls and not be duplicated in #helpDialog
+  // R100/R127/v006: #language is housed inside #helpDialog (not cluttering mobile .topbar)
   const topControls = html.match(/<div class="top-controls">[\s\S]*?<\/div>/)?.[0] || '';
-  assert.match(topControls, /id="language"/);
+  assert.doesNotMatch(topControls, /id="language"/);
   const helpDialog = html.match(/<dialog id="helpDialog"[\s\S]*?<\/dialog>/)?.[0] || '';
-  assert.doesNotMatch(helpDialog, /id="language"/);
+  assert.match(helpDialog, /id="language"/);
 
   const css = read('style.css');
   assert.match(css, /\[hidden\]\s*\{\s*display:\s*none\s*!important;\s*\}/);

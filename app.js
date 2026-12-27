@@ -12,7 +12,102 @@
   const LANG_KEY = 'backgammon-master.language';
   const SOUND_KEY = 'backgammon-master.sound';
   const THEME_KEY = 'backgammon-master.theme';
+  const BG_THEME_KEY = 'backgammon-master.bgTheme';
+  const BG_CUSTOM_KEY = 'backgammon-master.bgCustom';
+  const MISTAKES_KEY = 'backgammon-master.mistakes';
   const STATE_KEY = CFG.storagePrefix + '.state.v1';
+
+  const BG_PRESETS = {
+    warm: { bg: '#f4f1e8', surface: '#fbf9f4', surface2: '#ede8dc', ink: '#2c2a26', muted: '#5c574e', line: '#d6cebe', accent: '#38574a', accentHover: '#2c463b', accentSoft: '#e3ece7', accentInk: '#ffffff', danger: '#a83c32', bannerBg: '#fdf4df', bannerBorder: '#dcc48c', dark: false },
+    parchment: { bg: '#dfd9cb', surface: '#e8e2d5', surface2: '#d5cebe', ink: '#27231e', muted: '#524b41', line: '#c4bba8', accent: '#355245', accentHover: '#284036', accentSoft: '#d1ded5', accentInk: '#ffffff', danger: '#a82622', bannerBg: '#e4dac5', bannerBorder: '#bba982', dark: false },
+    sage: { bg: '#d3dfd4', surface: '#dfe9e0', surface2: '#c8d6c9', ink: '#1e2820', muted: '#465448', line: '#b4c6b6', accent: '#2c5540', accentHover: '#214231', accentSoft: '#c5dacb', accentInk: '#ffffff', danger: '#a42622', bannerBg: '#dce4d2', bannerBorder: '#aab99b', dark: false },
+    slate: { bg: '#d4dce3', surface: '#e0e7ed', surface2: '#c8d2dc', ink: '#1d252d', muted: '#47535f', line: '#b2beca', accent: '#2b4f6e', accentHover: '#203d57', accentSoft: '#c8d8e6', accentInk: '#ffffff', danger: '#a42622', bannerBg: '#dce2e8', bannerBorder: '#a9b8c7', dark: false },
+    walnut: { bg: '#231f1b', surface: '#2e2923', surface2: '#3a332b', ink: '#f3ece0', muted: '#c2b6a3', line: '#4d443a', accent: '#7da68d', accentHover: '#91b8a0', accentSoft: '#26382e', accentInk: '#141c17', danger: '#e07a72', bannerBg: '#3d301d', bannerBorder: '#695232', dark: true },
+    charcoal: { bg: '#161918', surface: '#202523', surface2: '#2a312e', ink: '#eef1ed', muted: '#b1bbb5', line: '#3b4440', accent: '#7bb396', accentHover: '#8fc2a8', accentSoft: '#20362b', accentInk: '#111814', danger: '#e07a72', bannerBg: '#2e2b21', bannerBorder: '#5d5336', dark: true }
+  };
+  let bgTheme = 'warm';
+  let bgCustom = '#f4f1e8';
+  let reviewRunning = false;
+  let studyPrevEval = false;
+  let newGameArmed = false;
+  let newGameArmTimer = null;
+  let resignArmed = false;
+  let resignArmTimer = null;
+
+  function hexToRgb(hex) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ''));
+    if (!m) return null;
+    const n = parseInt(m[1], 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function rgbToHex(r, g, b) {
+    const c = v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
+    return '#' + c(r) + c(g) + c(b);
+  }
+  function relLum([r, g, b]) {
+    const f = v => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+  }
+  function deriveCustomPalette(hex) {
+    const rgb = hexToRgb(hex) || [244, 241, 232];
+    const dark = relLum(rgb) < 0.32;
+    const s = d => rgbToHex(rgb[0] + d, rgb[1] + d, rgb[2] + d);
+    return {
+      bg: rgbToHex(...rgb),
+      surface: s(dark ? 14 : 11),
+      surface2: s(dark ? 26 : -14),
+      ink: dark ? '#f2f0eb' : '#1f1d1a',
+      muted: dark ? '#c2beb5' : '#4a4640',
+      line: s(dark ? 42 : -30),
+      accent: dark ? '#7cb396' : '#2f5242',
+      accentHover: dark ? '#90c4a9' : '#234033',
+      accentSoft: dark ? '#21362b' : '#d2e2d8',
+      accentInk: dark ? '#101814' : '#ffffff',
+      danger: dark ? '#e07a72' : '#a82622',
+      bannerBg: dark ? '#3a301e' : '#f3ead6',
+      bannerBorder: dark ? '#695332' : '#ccb88c',
+      dark
+    };
+  }
+  function applyBgTheme(key, customHex) {
+    const p = key === 'custom' ? deriveCustomPalette(customHex) : (BG_PRESETS[key] || BG_PRESETS.warm);
+    const rs = document.documentElement.style;
+    rs.setProperty('--bg', p.bg);
+    rs.setProperty('--surface', p.surface);
+    rs.setProperty('--surface-2', p.surface2);
+    rs.setProperty('--ink', p.ink);
+    rs.setProperty('--muted', p.muted);
+    rs.setProperty('--line', p.line);
+    rs.setProperty('--border', p.line);
+    rs.setProperty('--accent', p.accent);
+    rs.setProperty('--accent-hover', p.accentHover);
+    rs.setProperty('--accent-soft', p.accentSoft);
+    rs.setProperty('--accent-ink', p.accentInk);
+    rs.setProperty('--danger', p.danger);
+    rs.setProperty('--banner-bg', p.bannerBg);
+    rs.setProperty('--banner-border', p.bannerBorder);
+    document.body.dataset.bgDark = p.dark ? '1' : '0';
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', p.bg);
+    for (const sw of document.querySelectorAll('.bg-swatch')) {
+      sw.setAttribute('aria-checked', String(sw.dataset.bgTheme === key));
+    }
+    if ($('bgColorPicker')) {
+      $('bgColorPicker').value = key === 'custom' && /^#[0-9a-f]{6}$/i.test(customHex || '') ? customHex : p.bg;
+    }
+  }
+  function loadMistakes() {
+    try {
+      const arr = JSON.parse(safeGetStorage(MISTAKES_KEY) || '[]');
+      return Array.isArray(arr) ? arr.slice(0, 50) : [];
+    } catch { return []; }
+  }
+  function saveMistakeEntry(entry) {
+    if (!entry || !entry.id) return;
+    const next = loadMistakes().filter(x => x && x.id !== entry.id);
+    next.unshift({ ...entry, ts: Date.now() });
+    safeSetStorage(MISTAKES_KEY, JSON.stringify(next.slice(0, 50)));
+  }
 
   const $ = id => document.getElementById(id);
 
@@ -686,13 +781,36 @@
       return;
     }
     const expected = studyStates[studyStepIdx + 1];
+    const nextMv = studyItem.moves[studyStepIdx];
     if (boardsMatch(studyGuessState, expected)) {
       studyStepIdx++;
       initStudyGuessState();
       updateStudyUI();
       renderAll();
       showToast(studyStepIdx >= studyItem.moves.length ? t('studyGuessDone') : t('studyGuessCorrect'), $('studyGuessBtn'));
+      return;
+    }
+    // ±3% winrate tolerance: recognize strong alternative move
+    let isGoodAlt = false;
+    try {
+      const evExp = AI.evaluatePosition(expected, 6, { opponentLevel: 6, twoPlyK: 4 });
+      const evAlt = AI.evaluatePosition(studyGuessState, 6, { opponentLevel: 6, twoPlyK: 4 });
+      if (evExp && evAlt && Math.abs(evExp.displayWin - evAlt.displayWin) <= 0.03) isGoodAlt = true;
+    } catch {}
+    if (isGoodAlt) {
+      studyStepIdx++;
+      initStudyGuessState();
+      updateStudyUI();
+      renderAll();
+      showToast(t('studyGuessGood').replace('{move}', nextMv ? nextMv.move : ''), $('studyGuessBtn'));
     } else {
+      saveMistakeEntry({
+        id: `study_${studyItem.id}_${studyStepIdx}`,
+        studyId: studyItem.id,
+        stepIdx: studyStepIdx,
+        title: `${localizedObj(studyItem.title)} · #${studyStepIdx + 1}`,
+        desc: nextMv ? `${nextMv.dice[0]}-${nextMv.dice[1]}: ${nextMv.move}` : ''
+      });
       showToast(t('studyGuessWrong'), $('studyGuessBtn'));
       initStudyGuessState();
       renderAll();
@@ -971,9 +1089,31 @@
   }
 
   // ==================== Evaluation ====================
+  function updateEvalBar() {
+    const bar = $('evalBar');
+    const fill = $('evalBarFill');
+    if (!bar || !fill) return;
+    const hideForGuess = mode === 'study' && studyGuessMode;
+    if (!showEval || hideForGuess || !evalResult || mode === 'setup') {
+      bar.hidden = true;
+      return;
+    }
+    const cur = activeBoardState();
+    const rawPct = Math.max(2, Math.min(98, (Number(evalResult.displayWin) || 0.5) * 100));
+    const whitePct = cur.turn === E.WHITE ? rawPct : (100 - rawPct);
+    bar.hidden = false;
+    if (window.innerWidth <= 900) {
+      fill.style.width = whitePct.toFixed(1) + '%';
+      fill.style.height = '100%';
+    } else {
+      fill.style.height = whitePct.toFixed(1) + '%';
+      fill.style.width = '100%';
+    }
+  }
+
   function computeEvalIfNeeded() {
     const cur = activeBoardState();
-    if (!showEval || cur.over || aiThinking || mode === 'setup' || !canUseEval()) {
+    if (!showEval || (mode === 'study' && studyGuessMode) || cur.over || aiThinking || mode === 'setup' || !canUseEval()) {
       evalResult = null;
       return;
     }
@@ -982,11 +1122,12 @@
   }
 
   function renderEvalPanel() {
+    updateEvalBar();
     const panel = $('evalPanel');
     const summary = $('evalSummary');
     const list = $('evalList');
     if (!panel) return;
-    if (!showEval || !evalResult || !canUseEval()) {
+    if (!showEval || (mode === 'study' && studyGuessMode) || !evalResult || !canUseEval()) {
       panel.hidden = true;
       return;
     }
@@ -1223,6 +1364,109 @@
     updateStatusUI();
     updateTurnControls();
     renderEvalPanel();
+    const revStrip = $('reviewStrip');
+    if (revStrip) {
+      const canRev = (mode === 'ai' || mode === 'local') && state.over && (state.history || []).length >= 2;
+      revStrip.hidden = !canRev;
+      if (!canRev && $('reviewResults')) $('reviewResults').hidden = true;
+    }
+  }
+
+  function runPostGameReview() {
+    const hist = state.history || [];
+    if (reviewRunning || hist.length < 2) return;
+    reviewRunning = true;
+    const btn = $('reviewMistakesBtn');
+    const prog = $('reviewProgress');
+    const resBox = $('reviewResults');
+    const closeBtn = $('reviewCloseBtn');
+    if (btn) btn.disabled = true;
+    if (prog) { prog.hidden = false; prog.textContent = `0 / ${hist.length}`; }
+    if (resBox) resBox.hidden = true;
+
+    const total = hist.length;
+    const scores = new Array(total).fill(50);
+    let idx = 0;
+    function step() {
+      const h = hist[idx];
+      let wPct = 50;
+      if (h && h.boardBefore) {
+        const tmp = E.createInitialState({ skipOpening: true });
+        tmp.points = h.boardBefore.points.slice();
+        tmp.bar = h.boardBefore.bar.slice();
+        tmp.off = h.boardBefore.off.slice();
+        tmp.turn = h.side;
+        tmp.dice = h.dice ? [h.dice[0], h.dice[1]] : null;
+        tmp.phase = h.dice ? 'move' : 'roll';
+        try {
+          const ev = AI.evaluatePosition(tmp, 6, { opponentLevel: 6, twoPlyK: 4 });
+          if (ev) wPct = (h.side === E.WHITE ? ev.displayWin : (1 - ev.displayWin)) * 100;
+        } catch {}
+      }
+      scores[idx] = Math.max(0, Math.min(100, wPct));
+      idx++;
+      if (prog) prog.textContent = `${Math.min(idx, total)} / ${total}`;
+      if (idx < total) { setTimeout(step, 8); return; }
+
+      reviewRunning = false;
+      if (btn) btn.disabled = false;
+      if (prog) prog.hidden = true;
+      if (closeBtn) closeBtn.hidden = false;
+      if (resBox) resBox.hidden = false;
+
+      const chart = $('reviewChart');
+      if (chart) {
+        chart.textContent = '';
+        const ns = 'http://www.w3.org/2000/svg';
+        const line = document.createElementNS(ns, 'line');
+        line.setAttribute('x1', '0'); line.setAttribute('y1', '22'); line.setAttribute('x2', '280'); line.setAttribute('y2', '22');
+        line.setAttribute('stroke', 'var(--line)'); line.setAttribute('stroke-dasharray', '3 3'); line.setAttribute('stroke-width', '1');
+        chart.appendChild(line);
+        const pl = document.createElementNS(ns, 'polyline');
+        pl.setAttribute('fill', 'none'); pl.setAttribute('stroke', 'var(--accent)'); pl.setAttribute('stroke-width', '2');
+        pl.setAttribute('points', scores.map((s, i) => `${((i / Math.max(1, total - 1)) * 276 + 2).toFixed(1)},${(42 - (s / 100) * 40).toFixed(1)}`).join(' '));
+        chart.appendChild(pl);
+      }
+
+      const drops = [];
+      for (let i = 0; i < total - 1; i++) {
+        const isW = hist[i].side === E.WHITE;
+        const drop = isW ? (scores[i] - scores[i + 1]) : (scores[i + 1] - scores[i]);
+        if (drop > 2) drops.push({ i, notation: hist[i].notation, drop });
+      }
+      drops.sort((a, b) => b.drop - a.drop);
+      const list = $('reviewList');
+      if (list) {
+        list.textContent = '';
+        const top3 = drops.slice(0, 3);
+        if (!top3.length) {
+          const ok = document.createElement('div');
+          ok.className = 'move-log-empty';
+          ok.textContent = t('reviewNoMistakes');
+          list.appendChild(ok);
+        } else {
+          for (const d of top3) {
+            saveMistakeEntry({
+              id: `rev_${d.i}_${d.notation}`,
+              title: `#${d.i + 1} ${d.notation}`,
+              desc: t('reviewDropLabel').replace('{drop}', d.drop.toFixed(1))
+            });
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'review-item';
+            const l = document.createElement('span');
+            l.textContent = `#${d.i + 1} ${d.notation}`;
+            const r = document.createElement('span');
+            r.className = 'review-drop';
+            r.textContent = `-${d.drop.toFixed(1)}%`;
+            b.append(l, r);
+            b.addEventListener('click', () => { viewHistoryIdx = d.i; reviewPaused = true; computeEvalIfNeeded(); renderAll(); });
+            list.appendChild(b);
+          }
+        }
+      }
+    }
+    setTimeout(step, 8);
   }
 
   // ==================== Study Mode ====================
@@ -1236,6 +1480,36 @@
     const box = $('studyList');
     const q = ($('studySearchInput').value || '').trim().toLowerCase();
     box.innerHTML = '';
+    if (activeStudyCat === 'mistakes') {
+      const mistakes = loadMistakes();
+      if (!mistakes.length) {
+        const empty = document.createElement('p');
+        empty.className = 'move-log-empty';
+        empty.textContent = t('mistakesEmpty');
+        box.appendChild(empty);
+        return;
+      }
+      for (const m of mistakes) {
+        if (q && !String(m.title).toLowerCase().includes(q) && !String(m.desc).toLowerCase().includes(q)) continue;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'study-card';
+        const strong = document.createElement('strong');
+        strong.textContent = m.title;
+        const span = document.createElement('span');
+        span.textContent = m.desc || '';
+        btn.append(strong, span);
+        btn.addEventListener('click', () => {
+          $('studyDialog').close();
+          if (m.studyId) {
+            const it = CLASSICS.find(c => c.id === m.studyId);
+            if (it) { enterStudyItem(it); studyStepIdx = m.stepIdx || 0; updateStudyUI(); renderAll(); }
+          }
+        });
+        box.appendChild(btn);
+      }
+      return;
+    }
     for (const item of CLASSICS) {
       if (activeStudyCat !== 'all' && item.category !== activeStudyCat) continue;
       const title = localizedObj(item.title);
@@ -1305,7 +1579,8 @@
       $('studyNote').textContent = mv ? `${mv.dice[0]}${mv.dice[1]}: ${mv.move} — ${localizedObj(mv.note)}` : localizedObj(studyItem.desc);
     }
     $('studyGuessBtn').setAttribute('aria-pressed', String(studyGuessMode));
-    $('studyEvalBtn').setAttribute('aria-pressed', String(showEval));
+    $('studyEvalBtn').setAttribute('aria-pressed', String(showEval && !studyGuessMode));
+    $('studyEvalBtn').disabled = studyGuessMode;
     computeEvalIfNeeded();
   }
 
@@ -1671,6 +1946,7 @@
     });
     $('quickShareBtn').addEventListener('click', () => {
       $('ioRoomRow').hidden = !(mode === 'online' && pvp && pvp.roomCode);
+      if ($('shareChallengeBtn')) $('shareChallengeBtn').hidden = !(mode === 'study' && studyItem);
       $('ioDialog').showModal();
     });
     $('help').addEventListener('click', () => $('helpDialog').showModal());
@@ -1683,6 +1959,35 @@
       document.body.dataset.theme = theme;
       safeSetStorage(THEME_KEY, theme);
     });
+    for (const sw of document.querySelectorAll('.bg-swatch')) {
+      sw.addEventListener('click', () => {
+        bgTheme = sw.dataset.bgTheme || 'warm';
+        safeSetStorage(BG_THEME_KEY, bgTheme);
+        applyBgTheme(bgTheme, bgCustom);
+      });
+    }
+    if ($('bgColorPicker')) {
+      $('bgColorPicker').addEventListener('input', e => {
+        bgTheme = 'custom';
+        bgCustom = e.target.value;
+        safeSetStorage(BG_THEME_KEY, 'custom');
+        safeSetStorage(BG_CUSTOM_KEY, bgCustom);
+        applyBgTheme('custom', bgCustom);
+      });
+    }
+    if ($('reviewMistakesBtn')) $('reviewMistakesBtn').addEventListener('click', runPostGameReview);
+    if ($('reviewCloseBtn')) $('reviewCloseBtn').addEventListener('click', () => {
+      if ($('reviewResults')) $('reviewResults').hidden = true;
+      $('reviewCloseBtn').hidden = true;
+    });
+    if ($('shareChallengeBtn')) {
+      $('shareChallengeBtn').addEventListener('click', e => {
+        if (mode !== 'study' || !studyItem) return;
+        const base = location.protocol === 'file:' ? CFG.publicUrl : (location.origin + location.pathname);
+        const url = `${base}?study=${encodeURIComponent(studyItem.id)}&step=${studyStepIdx}&challenge=1`;
+        copyText(url, e.currentTarget);
+      });
+    }
     if ($('errorResetBtn')) {
       $('errorResetBtn').addEventListener('click', () => {
         safeRemoveStorage(LANG_KEY);
@@ -1891,6 +2196,20 @@
     }
 
     $('newGameBtn').addEventListener('click', () => {
+      const inProgress = !state.over && ((state.history && state.history.length > 0) || (state.pendingSteps && state.pendingSteps.length > 0));
+      if (inProgress && !newGameArmed) {
+        newGameArmed = true;
+        $('newGameBtn').textContent = t('newGameConfirm');
+        clearTimeout(newGameArmTimer);
+        newGameArmTimer = setTimeout(() => {
+          newGameArmed = false;
+          if ($('newGameBtn')) $('newGameBtn').textContent = t('newGame');
+        }, 3000);
+        return;
+      }
+      newGameArmed = false;
+      clearTimeout(newGameArmTimer);
+      $('newGameBtn').textContent = t('newGame');
       $('newGameDialog').close();
       startNewGame($('newGameQuickBtn'));
     });
@@ -1920,6 +2239,7 @@
     $('notationBtn').addEventListener('click', () => {
       $('gameDialog').close();
       $('ioRoomRow').hidden = !(mode === 'online' && pvp && pvp.roomCode);
+      if ($('shareChallengeBtn')) $('shareChallengeBtn').hidden = !(mode === 'study' && studyItem);
       $('ioDialog').showModal();
     });
 
@@ -2024,8 +2344,21 @@
     });
     $('pvpCopyInviteBtn').addEventListener('click', e => pvp && copyText(buildShareUrl({ room: pvp.roomCode }), e.currentTarget));
     $('pvpCopySpectateBtn').addEventListener('click', e => pvp && copyText(buildShareUrl({ room: pvp.roomCode, spectate: '1' }), e.currentTarget));
-    $('pvpResignBtn').addEventListener('click', () => {
+    $('pvpResignBtn').addEventListener('click', e => {
       if (mode !== 'online' || !pvp) return;
+      if (!resignArmed) {
+        resignArmed = true;
+        e.currentTarget.textContent = t('resignConfirm');
+        clearTimeout(resignArmTimer);
+        resignArmTimer = setTimeout(() => {
+          resignArmed = false;
+          if ($('pvpResignBtn')) $('pvpResignBtn').textContent = t('pvpResign');
+        }, 3000);
+        return;
+      }
+      resignArmed = false;
+      clearTimeout(resignArmTimer);
+      e.currentTarget.textContent = t('pvpResign');
       const r = E.resignGame(state, pvpMySide);
       if (r.ok) { state = r.state; pvp.sendToPeer({ type: 'resign' }); renderAll(); $('pvpDialog').close(); }
     });
@@ -2100,9 +2433,14 @@
         }
       }, 1100);
     });
-    $('studyEvalBtn').addEventListener('click', () => { showEval = !showEval; updateStudyUI(); renderAll(); });
+    $('studyEvalBtn').addEventListener('click', () => {
+      if (studyGuessMode) return;
+      showEval = !showEval; updateStudyUI(); renderAll();
+    });
     $('studyGuessBtn').addEventListener('click', () => {
       studyGuessMode = !studyGuessMode;
+      if (studyGuessMode) { studyPrevEval = showEval; showEval = false; }
+      else { showEval = studyPrevEval; }
       initStudyGuessState();
       updateStudyUI();
       renderAll();
@@ -2162,16 +2500,28 @@
     theme = safeGetStorage(THEME_KEY) || 'walnut';
     document.body.dataset.theme = theme;
     if ($('themeSelect')) $('themeSelect').value = theme;
+    bgTheme = safeGetStorage(BG_THEME_KEY) || 'warm';
+    bgCustom = safeGetStorage(BG_CUSTOM_KEY) || '#f4f1e8';
+    applyBgTheme(bgTheme, bgCustom);
 
     loadLocalState();
     initLanguageSelect();
     bindEvents();
 
-    // URL deep links: ?xgid=... or ?room=XXXX(&spectate=1)
+    // URL deep links: ?study=...&challenge=1, ?xgid=... or ?room=XXXX(&spectate=1)
     const params = new URLSearchParams(location.search);
+    const studyParam = params.get('study');
     const xgidParam = params.get('xgid');
     const roomParam = params.get('room');
-    if (xgidParam) {
+    if (studyParam) {
+      const it = CLASSICS.find(c => c.id === studyParam);
+      if (it) {
+        enterStudyItem(it);
+        studyStepIdx = Math.max(0, Math.min(it.moves.length - 1, Number(params.get('step')) || 0));
+        if (params.get('challenge') === '1') { studyGuessMode = true; initStudyGuessState(); }
+        updateStudyUI();
+      }
+    } else if (xgidParam) {
       const r = E.fromXGID(xgidParam);
       if (r.ok) {
         state = r.state;
