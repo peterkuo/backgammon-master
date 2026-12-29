@@ -116,3 +116,7 @@
      - `1920×1080`：棋盤 **`1336×1060`**（滿高），`playBarBottom: 1070`，`overflowX: 0`。
      - `390×844`（`zh-TW`、`de`、`ar` RTL）：棋盤 `378×301`，`rollRect` 位於 `479–523`（`de`/`ar` `457–501`），`playBarBottom: 731`（`de`/`ar` `709`），`overflowX: 0`。
    - **交付狀態**：已提交並推送 `v005` 至 GitHub `main`（Pages：[https://peterkuo.github.io/backgammon-master/](https://peterkuo.github.io/backgammon-master/)）並投遞公開目錄同步佇列；既有 `ar` 部分文案回退英文維持現狀未更動。
+
+## v007 回歸檢查
+
+切桌時撤銷單人 AI，防止舊局干預新局。R252 檢查局面與控制權，保留正常單人回合。

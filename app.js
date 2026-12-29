@@ -965,8 +965,9 @@
         renderAll();
         if (res.noMoves) {
           showToast(t('statusNoMoves'), $('rollBtn'));
+          const passState = state, passMode = mode;
           setTimeout(() => {
-            if (state.phase === 'move' && state.dice) finishCommitTurn([]);
+            if (state === passState && mode === passMode && state.phase === 'move' && state.dice) finishCommitTurn([]);
           }, 650);
         } else {
           computeEvalIfNeeded();
@@ -1015,12 +1016,16 @@
   function maybeScheduleAI() {
     clearAiTimer();
     if (mode !== 'ai' || state.over || reviewPaused) return;
+    const scheduledGame = state;
     if (state.phase === 'opening') return;
     if (state.phase === 'cube' && state.cubeOfferedBy === humanSide) {
       // AI decides whether to take or drop human's double
       aiThinking = true;
       updateStatusUI();
-      aiTimer = setTimeout(() => {
+      const cubeTimer = aiTimer = setTimeout(() => {
+        if (aiTimer !== cubeTimer || state !== scheduledGame || mode !== 'ai' || state.over || reviewPaused ||
+            state.phase !== 'cube' || state.cubeOfferedBy !== humanSide) return;
+        aiTimer = null;
         aiThinking = false;
         const dec = AI.evaluateCubeDecision(state, aiLevel);
         const res = E.respondDouble(state, dec.shouldTake);
@@ -1036,7 +1041,8 @@
 
     aiThinking = true;
     updateStatusUI();
-    aiTimer = setTimeout(() => {
+    const turnTimer = aiTimer = setTimeout(() => {
+      if (aiTimer !== turnTimer || state !== scheduledGame) return;
       aiTimer = null;
       if (mode !== 'ai' || state.over || reviewPaused || state.turn === humanSide) {
         aiThinking = false;
@@ -1063,7 +1069,8 @@
         if (!rolled.ok) { aiThinking = false; renderAll(); return; }
         state = rolled.state;
         renderAll();
-        aiTimer = setTimeout(() => {
+        const moveTimer = aiTimer = setTimeout(() => {
+          if (aiTimer !== moveTimer || state !== rolled.state || state.turn === humanSide) return;
           aiTimer = null;
           if (mode !== 'ai' || state.over || reviewPaused) { aiThinking = false; return; }
           const chosen = AI.chooseMove(state, aiLevel);
@@ -1772,6 +1779,7 @@
         $('ioRoomRow').hidden = false;
       },
       connected: ({ roomCode, role }) => {
+        clearAiTimer();
         $('pvpRoomBadge').textContent = roomCode;
         $('pvpRoomBadge').hidden = false;
         $('pvpActiveRoom').hidden = false;
