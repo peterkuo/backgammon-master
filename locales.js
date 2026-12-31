@@ -708,7 +708,8 @@
     "shareChallengeLabel": "Share as challenge (hide solution)",
     "resignConfirm": "Tap again to resign",
     "newGameConfirm": "Tap again to start a new game",
-    "language": "Language"
+    "language": "Language",
+    "feedback": "Report issue / suggestion / wish"
   },
   "zh-TW": {
     "title": "雙陸棋特級大師",
@@ -917,7 +918,8 @@
     "shareChallengeLabel": "分享挑戰題（隱藏解答）",
     "resignConfirm": "再點一次確認認輸",
     "newGameConfirm": "再點一次開始新局",
-    "language": "語言"
+    "language": "語言",
+    "feedback": "回報問題／建議／敲碗"
   },
   "zh-CN": {
     "title": "双陆棋特级大师",
@@ -1126,7 +1128,8 @@
     "shareChallengeLabel": "分享挑战题（隐藏解答）",
     "resignConfirm": "再点一次确认认输",
     "newGameConfirm": "再点一次开始新局",
-    "language": "语言"
+    "language": "语言",
+    "feedback": "反馈问题／建议／许愿"
   },
   "ja": {
     "title": "バックギャモン",
@@ -1335,7 +1338,8 @@
     "shareChallengeLabel": "問題として共有（解答を隠す）",
     "resignConfirm": "もう一度押して投了",
     "newGameConfirm": "もう一度押して新規対局",
-    "language": "言語"
+    "language": "言語",
+    "feedback": "不具合報告・ご提案・リクエスト"
   },
   "ko": {
     "title": "백개먼",
@@ -1544,7 +1548,8 @@
     "shareChallengeLabel": "문제 링크 공유 (정답 숨김)",
     "resignConfirm": "한 번 더 눌러 기권",
     "newGameConfirm": "한 번 더 눌러 새 게임",
-    "language": "언어"
+    "language": "언어",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청"
   },
   "es": {
     "title": "Backgammon",
@@ -1753,7 +1758,8 @@
     "shareChallengeLabel": "Compartir reto (ocultar solución)",
     "resignConfirm": "Toca otra vez para rendirte",
     "newGameConfirm": "Toca otra vez para nueva partida",
-    "language": "Idioma"
+    "language": "Idioma",
+    "feedback": "Reportar problema / sugerencia / idea"
   },
   "pt": {
     "title": "Gamão",
@@ -1962,7 +1968,8 @@
     "shareChallengeLabel": "Compartilhar desafio (ocultar solução)",
     "resignConfirm": "Toque novamente para desistir",
     "newGameConfirm": "Toque novamente para novo jogo",
-    "language": "Idioma"
+    "language": "Idioma",
+    "feedback": "Relatar problema / sugestão / ideia"
   },
   "fr": {
     "title": "Backgammon",
@@ -2171,7 +2178,8 @@
     "shareChallengeLabel": "Partager en défi (cacher la solution)",
     "resignConfirm": "Appuyer encore pour abandonner",
     "newGameConfirm": "Appuyer encore pour nouvelle partie",
-    "language": "Langue"
+    "language": "Langue",
+    "feedback": "Signaler un bug / suggestion / idée"
   },
   "de": {
     "title": "Backgammon",
@@ -2380,7 +2388,8 @@
     "shareChallengeLabel": "Als Rätsel teilen (Lösung verbergen)",
     "resignConfirm": "Nochmal tippen zum Aufgeben",
     "newGameConfirm": "Nochmal tippen für neues Spiel",
-    "language": "Sprache"
+    "language": "Sprache",
+    "feedback": "Problem melden / Vorschlag / Wunsch"
   },
   "it": {
     "title": "Backgammon",
@@ -2589,7 +2598,8 @@
     "shareChallengeLabel": "Condividi sfida (nascondi soluzione)",
     "resignConfirm": "Tocca ancora per arrenderti",
     "newGameConfirm": "Tocca ancora per nuova partita",
-    "language": "Lingua"
+    "language": "Lingua",
+    "feedback": "Segnala problema / suggerimento / idea"
   },
   "ru": {
     "title": "Нарды",
@@ -2798,7 +2808,8 @@
     "shareChallengeLabel": "Поделиться задачей (без ответа)",
     "resignConfirm": "Нажмите ещё раз, чтобы сдаться",
     "newGameConfirm": "Нажмите ещё раз для новой партии",
-    "language": "Язык"
+    "language": "Язык",
+    "feedback": "Сообщить о проблеме / идея / пожелание"
   },
   "tr": {
     "title": "Tavla",
@@ -3007,7 +3018,8 @@
     "shareChallengeLabel": "Meydan okuma paylaş (çözümü gizle)",
     "resignConfirm": "Çekilmek için tekrar dokun",
     "newGameConfirm": "Yeni oyun için tekrar dokun",
-    "language": "Dil"
+    "language": "Dil",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği"
   },
   "ar": {
     "title": "طاولة الزهر",
@@ -3216,7 +3228,8 @@
     "shareChallengeLabel": "مشاركة كتحدٍ (إخفاء الحل)",
     "resignConfirm": "اضغط مرة أخرى للاستسلام",
     "newGameConfirm": "اضغط مرة أخرى لبدء لعبة جديدة",
-    "language": "اللغة"
+    "language": "اللغة",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية"
   },
   "hi": {
     "title": "बैकगैमन",
@@ -3425,7 +3438,8 @@
     "shareChallengeLabel": "चुनौती के रूप में साझा करें (हल छिपाएँ)",
     "resignConfirm": "हार मानने के लिए फिर टैप करें",
     "newGameConfirm": "नई बाज़ी के लिए फिर टैप करें",
-    "language": "भाषा"
+    "language": "भाषा",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध"
   },
   "bn": {
     "title": "ব্যাকগ্যামন",
@@ -3634,7 +3648,8 @@
     "shareChallengeLabel": "চ্যালেঞ্জ হিসেবে শেয়ার করুন (সমাধান লুকান)",
     "resignConfirm": "পরাজয় মানতে আবার ট্যাপ করুন",
     "newGameConfirm": "নতুন খেলা শুরু করতে আবার ট্যাপ করুন",
-    "language": "ভাষা"
+    "language": "ভাষা",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ"
   },
   "id": {
     "title": "Backgammon",
@@ -3843,7 +3858,8 @@
     "shareChallengeLabel": "Bagikan tantangan (sembunyikan solusi)",
     "resignConfirm": "Ketuk lagi untuk menyerah",
     "newGameConfirm": "Ketuk lagi untuk mulai baru",
-    "language": "Bahasa"
+    "language": "Bahasa",
+    "feedback": "Laporkan masalah / saran / ide aplikasi"
   },
   "vi": {
     "title": "Cờ tào cáo",
@@ -4052,7 +4068,8 @@
     "shareChallengeLabel": "Chia sẻ thử thách (ẩn đáp án)",
     "resignConfirm": "Chạm lần nữa để đầu hàng",
     "newGameConfirm": "Chạm lần nữa để bắt đầu ván mới",
-    "language": "Ngôn ngữ"
+    "language": "Ngôn ngữ",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng"
   },
   "th": {
     "title": "แบ็กแกมมอน",
@@ -4261,7 +4278,8 @@
     "shareChallengeLabel": "แชร์เป็นโจทย์ (ซ่อนคำตอบ)",
     "resignConfirm": "แตะอีกครั้งเพื่อยอมแพ้",
     "newGameConfirm": "แตะอีกครั้งเพื่อเริ่มเกมใหม่",
-    "language": "ภาษา"
+    "language": "ภาษา",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่"
   }
 };
 
